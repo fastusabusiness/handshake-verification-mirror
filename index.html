@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verification Required</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 48px;
+      max-width: 480px;
+      width: 100%;
+      backdrop-filter: blur(20px);
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 24px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+    }
+
+    .icon svg {
+      width: 36px;
+      height: 36px;
+      stroke: white;
+    }
+
+    h1 {
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 16px;
+      text-align: center;
+      margin-bottom: 32px;
+      line-height: 1.5;
+    }
+
+    .link-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+      transition: all 0.3s ease;
+    }
+
+    .link-card:hover {
+      border-color: rgba(99, 102, 241, 0.5);
+      background: rgba(99, 102, 241, 0.08);
+    }
+
+    .link-label {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .link-value {
+      color: #ffffff;
+      font-size: 15px;
+      font-family: 'SF Mono', 'Monaco', monospace;
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .link-value a {
+      color: #818cf8;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .link-value a:hover {
+      color: #c7d2fe;
+    }
+
+    .copy-btn {
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #c7d2fe;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      background: rgba(99, 102, 241, 0.3);
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+
+    .copy-btn.copied {
+      background: #10b981;
+      border-color: #10b981;
+      color: white;
+    }
+
+    .timer-container {
+      text-align: center;
+    }
+
+    .timer-label {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .timer-display {
+      font-size: 48px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-family: 'SF Mono', 'Monaco', monospace;
+      background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+      transition: all 0.1s ease;
+    }
+
+    .timer-display.warning {
+      animation: pulse 0.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+      border-radius: 3px;
+      width: 100%;
+      transition: width 0.1s linear;
+      transform-origin: left;
+    }
+
+    .rotating-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 13px;
+      margin-top: 16px;
+    }
+
+    .rotating-indicator .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(99, 102, 241, 0.3);
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .footer {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: center;
+    }
+
+    .footer p {
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 13px;
+    }
+
+    .footer code {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'SF Mono', 'Monaco', monospace;
+      color: #818cf8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+      </svg>
+    </div>
+
+    <h1>Verify Your Identity</h1>
+    <p class="subtitle">A secure verification link has been generated. This link rotates every 10 seconds for your protection.</p>
+
+    <div class="link-card" id="linkCard">
+      <div class="link-label">Current Verification Link</div>
+      <div class="link-value">
+        <a href="#" id="verifyLink" target="_blank" rel="noopener noreferrer">Loading...</a>
+        <button class="copy-btn" id="copyBtn" onclick="copyLink()">Copy</button>
+      </div>
+    </div>
+
+    <div class="timer-container">
+      <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px;">
+        <div class="timer-label" style="margin: 0;">Link expires in</div>
+        <div id="statusDot" style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981;"></div>
+        <span id="statusText" style="color: rgba(255,255,255,0.5); font-size: 12px;">Synced</span>
+      </div>
+      <div class="timer-display" id="timerDisplay">10</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="rotating-indicator" id="rotatingIndicator" style="display: none;">
+        <div class="spinner"></div>
+        <span>Generating new link...</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>For security, never share this link. It expires in <code id="footerTimer">10</code> seconds.</p>
+    </div>
+  </div>
+
+  <script>
+    const POLL_INTERVAL = 10000; // 10 seconds
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const progressFill = document.getElementById('progressFill');
+    const verifyLink = document.getElementById('verifyLink');
+    const copyBtn = document.getElementById('copyBtn');
+    const rotatingIndicator = document.getElementById('rotatingIndicator');
+    const linkCard = document.getElementById('linkCard');
+    const footerTimer = document.getElementById('footerTimer');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+
+    let timeLeft = 10;
+    let countdownInterval;
+    let pollInterval;
+    let currentUrl = null;
+
+    async function fetchLink() {
+      try {
+        setStatus('syncing');
+        const response = await fetch('/api/link');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        currentUrl = data.url;
+        verifyLink.href = currentUrl;
+        verifyLink.textContent = currentUrl;
+        copyBtn.textContent = 'Copy';
+        copyBtn.classList.remove('copied');
+        setStatus('synced');
+      } catch (error) {
+        console.error('Failed to fetch link:', error);
+        setStatus('error');
+        verifyLink.textContent = 'Failed to load';
+        verifyLink.href = '#';
+      }
+    }
+
+    function setStatus(state) {
+      const states = {
+        syncing: { color: '#fbbf24', text: 'Syncing...' },
+        synced: { color: '#10b981', text: 'Synced' },
+        error: { color: '#ef4444', text: 'Error' }
+      };
+      const s = states[state] || states.synced;
+      statusDot.style.background = s.color;
+      statusText.textContent = s.text;
+    }
+
+    function startCountdown() {
+      timeLeft = 10;
+      updateTimerUI();
+
+      countdownInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+
+        if (timeLeft <= 3) {
+          timerDisplay.classList.add('warning');
+        } else {
+          timerDisplay.classList.remove('warning');
+        }
+
+        if (timeLeft <= 0) {
+          rotateLink();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = timeLeft;
+      footerTimer.textContent = timeLeft;
+      const progress = (timeLeft / 10) * 100;
+      progressFill.style.width = progress + '%';
+    }
+
+    async function rotateLink() {
+      clearInterval(countdownInterval);
+      timerDisplay.classList.remove('warning');
+
+      rotatingIndicator.style.display = 'inline-flex';
+      rotatingIndicator.querySelector('span').textContent = 'Fetching new link...';
+      linkCard.style.opacity = '0.5';
+
+      await fetchLink();
+
+      rotatingIndicator.style.display = 'none';
+      linkCard.style.opacity = '1';
+      startCountdown();
+    }
+
+    function copyLink() {
+      if (!currentUrl) return;
+      navigator.clipboard.writeText(currentUrl).then(() => {
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+          copyBtn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    async function init() {
+      await fetchLink();
+      startCountdown();
+
+      pollInterval = setInterval(fetchLink, POLL_INTERVAL);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearInterval(countdownInterval);
+        clearInterval(pollInterval);
+      } else {
+        startCountdown();
+        pollInterval = setInterval(fetchLink, POLL_INTERVAL);
+        fetchLink();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

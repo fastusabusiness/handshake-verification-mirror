@@ -1,0 +1,19 @@
+{
+  "name": "verification-mirror",
+  "version": "1.0.0",
+  "description": "Mirror Handshake verification page",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "vercel:dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "jsdom": "^23.0.1",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "vercel": "^32.0.0"
+  }
+}

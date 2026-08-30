@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 420px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 13px;
+      background: #1a1a2e;
+      color: #e4e4e7;
+    }
+    .header {
+      padding: 16px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-icon {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .header-icon svg { width: 20px; height: 20px; stroke: white; }
+    .header h1 { font-size: 15px; font-weight: 600; color: white; }
+    .header .version { font-size: 11px; opacity: 0.8; }
+    .status-bar {
+      padding: 10px 16px;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center; gap: 8px; font-size: 12px;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .status-dot.active { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .status-dot.inactive { background: #ef4444; }
+    .tab-bar {
+      display: flex;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.2s;
+    }
+    .tab:hover { color: white; background: rgba(255,255,255,0.03); }
+    .tab.active { color: #818cf8; border-bottom: 2px solid #6366f1; }
+    .panel { display: none; padding: 16px; max-height: 400px; overflow-y: auto; }
+    .panel.active { display: block; }
+    .section { margin-bottom: 20px; }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title .count { font-size: 10px; background: rgba(99,102,241,0.2); padding: 2px 6px; border-radius: 4px; color: #c7d2fe; }
+    .kv-row {
+      display: flex;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-family: 'SF Mono', Monaco, monospace;
+      font-size: 11px;
+      word-break: break-all;
+    }
+    .kv-key { color: rgba(255,255,255,0.5); min-width: 120px; flex-shrink: 0; }
+    .kv-value { color: #e4e4e7; flex: 1; }
+    .kv-value.token { color: #10b981; font-weight: 500; }
+    .kv-value.url { color: #818cf8; }
+    .copy-btn {
+      padding: 4px 10px;
+      font-size: 10px;
+      background: rgba(99,102,241,0.2);
+      border: 1px solid rgba(99,102,241,0.3);
+      color: #c7d2fe;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { background: rgba(99,102,241,0.3); }
+    .copy-btn.copied { background: #10b981; border-color: #10b981; color: white; }
+    .actions {
+      display: flex; gap: 8px;
+      padding: 16px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02);
+    }
+    .btn {
+      flex: 1;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.8);
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.08); }
+    .empty-state { text-align: center; padding: 40px 20px; color: rgba(255,255,255,0.3); font-size: 12px; }
+    .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.3; }
+    .badge { font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(251,191,36,0.2); color: #fbbf24; }
+    .request-item {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .request-header {
+      padding: 10px;
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'SF Mono', Monaco, monospace;
+      font-size: 11px;
+    }
+    .request-method { padding: 2px 8px; border-radius: 3px; font-weight: 600; font-size: 10px; }
+    .method-PATCH { background: #fbbf24; color: #1a1a2e; }
+    .method-GET { background: #10b981; color: white; }
+    .method-POST { background: #3b82f6; color: white; }
+    .request-url { flex: 1; color: #818cf8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .request-status { color: #10b981; font-weight: 600; }
+    .request-status.error { color: #ef4444; }
+    .request-details { padding: 0 10px 10px; font-size: 10px; color: rgba(255,255,255,0.6); }
+    .request-details pre { background: rgba(0,0,0,0.3); padding: 8px; border-radius: 4px; overflow: auto; max-height: 150px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+      </svg>
+    </div>
+    <div>
+      <h1>Handshake Token Extractor</h1>
+      <div class="version">v1.0.0</div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-dot inactive" id="statusDot"></div>
+    <span id="statusText">Connect to Handshake AI page</span>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab" data-tab="verification">Verification Link</button>
+    <button class="tab active" data-tab="auth">Auth Headers</button>
+    <button class="tab" data-tab="cookies">Cookies</button>
+    <button class="tab" data-tab="storage">Storage</button>
+    <button class="tab" data-tab="requests">API Calls</button>
+  </div>
+
+  <div class="panel" id="panel-verification">
+    <div class="section">
+      <div class="section-title">Current Verification Link <span class="count" id="verificationCount">0</span></div>
+      <div id="verificationLinkDisplay" style="margin-bottom: 16px;"></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Link History (rotates every 10s) <span class="count" id="verificationHistoryCount">0</span></div>
+      <div id="verificationHistoryList"></div>
+    </div>
+  </div>
+
+  <div class="panel active" id="panel-auth">
+    <div class="section">
+      <div class="section-title">Authorization Headers <span class="count" id="authCount">0</span></div>
+      <div id="authList"></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Extracted Tokens <span class="count" id="tokenCount">0</span></div>
+      <div id="tokenList"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-cookies">
+    <div class="section">
+      <div class="section-title">Cookies (withpersona.com) <span class="count" id="cookieCount">0</span></div>
+      <div id="cookieList"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-storage">
+    <div class="section">
+      <div class="section-title">LocalStorage <span class="count" id="lsCount">0</span></div>
+      <div id="lsList"></div>
+    </div>
+    <div class="section">
+      <div class="section-title">SessionStorage <span class="count" id="ssCount">0</span></div>
+      <div id="ssList"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-requests">
+    <div class="section">
+      <div class="section-title">Captured API Calls <span class="count" id="reqCount">0</span></div>
+      <div id="requestList"></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="copyConfig">Copy Server Config</button>
+    <button class="btn btn-secondary" id="clearData">Clear</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

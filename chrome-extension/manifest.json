@@ -1,0 +1,41 @@
+{
+  "name": "Handshake AI Token Extractor",
+  "version": "1.0.0",
+  "description": "Extract auth tokens and session from Handshake AI verification iframe",
+  "manifest_version": 3,
+  "permissions": [
+    "webRequest",
+    "cookies",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://inquiry.withpersona.com/*",
+    "https://*.handshake.ai/*",
+    "https://app.handshake.ai/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icon.svg"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.handshake.ai/*", "https://app.handshake.ai/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://inquiry.withpersona.com/*"],
+      "js": ["content-persona.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [{
+    "resources": ["inject.js"],
+    "matches": ["<all_urls>"]
+  }]
+}
